@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const endpoint=window.SHG_CONFIG.webAppUrl;
-  const methods=new Set(['getUnits','getActivityHistory','saveActivities']);
+  const methods=new Set(['getUnits','getActivityHistory','saveActivities','updateActivity','deleteActivity']);
   function randomId(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');}
   function read(method,payload,token){
     return new Promise((resolve,reject)=>{
@@ -19,10 +19,10 @@
     });
   }
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-  async function save(payload){
+  async function save(method,payload){
     const token=randomId();
     // Do not resend writes. An opaque response must never be treated as saved.
-    fetch(endpoint,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({method:'saveActivities',token,payload})}).catch(()=>{});
+    fetch(endpoint,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({method,token,payload})}).catch(()=>{});
     const deadline=Date.now()+100000;
     while(Date.now()<deadline){
       await wait(1500);
@@ -36,6 +36,6 @@
   }
   window.SHG_API={call(method,payload){
     if(!methods.has(method))return Promise.reject(new Error('คำขอไม่ถูกต้อง'));
-    return method==='saveActivities'?save(payload):read(method,payload);
+    return ['saveActivities','updateActivity','deleteActivity'].includes(method)?save(method,payload):read(method,payload);
   }};
 })();

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261212-management">
 </head>
 <body>
   <a class="skip-link" href="#survey">ข้ามไปยังแบบสำรวจ</a>
@@ -27,36 +27,39 @@
       <h2>ระบบสำรวจโครงการและกิจกรรม<br class="desktop-break">ด้านสิ่งแวดล้อม</h2>
       <p class="intro-description">ร่วมรวบรวมโครงการและกิจกรรมด้านสิ่งแวดล้อมที่กำลังดำเนินการอยู่ในปัจจุบัน เพื่อร่วมกันดูแลบ้านส่วนรวมของเรา</p>
       <div class="intro-note"><span aria-hidden="true">01 — 03</span><p>เลือกหน่วยงาน บอกเล่ากิจกรรม<br>แล้วร่วมเป็นส่วนหนึ่งของการดูแลโลก</p></div>
-      <p class="privacy-note">ไม่ต้องเข้าสู่ระบบหรือกรอกอีเมล<br>เลือกเขตและหน่วยงานเพื่อดูข้อมูลย้อนหลังได้</p>
+      <p class="privacy-note">เลือกเขต วัด และชื่อผู้กรอกเพื่อเข้าใช้งาน<br>ไม่ต้องใช้อีเมลหรือรหัสผ่าน</p>
     </section>
 
     <section class="survey-panel" id="survey" aria-labelledby="form-title">
       <div class="panel-heading"><span class="section-kicker">แบบสำรวจ</span><span class="current-label">กิจกรรมที่ดำเนินการอยู่ในปัจจุบัน</span></div>
-      <h2 id="form-title">บันทึกกิจกรรมของหน่วยงาน</h2>
-      <p class="panel-description">ระบุชื่อผู้กรอกและกิจกรรม ไม่ต้องแนบเอกสาร<br>บันทึกแล้วกลับมาดูย้อนหลังได้โดยเลือกเขตและหน่วยงาน</p>
+      <h2 id="form-title">เข้าใช้งานระบบกิจกรรม</h2>
+      <p class="panel-description">เลือกเขต เลือกวัด / หน่วยงาน และพิมพ์ชื่อผู้กรอก แล้วกดเข้าใช้งาน</p>
       <div id="demo-banner" class="demo-banner" hidden>โหมดตัวอย่างในเครื่อง — ข้อมูลไม่ถูกส่งไป Google Sheets</div>
       
 <div id="loading" class="loading" role="status">กำลังโหลดรายชื่อหน่วยงาน…</div>
       <button id="retry-load" class="text-button" type="button" hidden>ลองโหลดรายชื่ออีกครั้ง</button>
-      <form id="survey-form" novalidate>
-        <fieldset id="form-fields" disabled>
+      <form id="entry-form" novalidate><fieldset id="entry-fields" disabled>
           <div class="field-section">
             <div class="step-heading"><span class="step-number" aria-hidden="true">1</span><label for="zone">เลือกเขตที่สังกัด <span class="required">*</span></label></div>
             <select id="zone" name="zone" required aria-describedby="zone-hint"><option value="">เลือกเขตที่สังกัด</option></select>
             <p class="field-hint" id="zone-hint">เลือกเขตเพื่อแสดงรายชื่อหน่วยงานของท่าน</p>
           </div>
           <div class="field-section">
-            <div class="step-heading"><span class="step-number" aria-hidden="true">2</span><label for="unit">เลือกบ้าน / วัด / โรงเรียน / หน่วยงาน <span class="required">*</span></label></div>
+            <div class="step-heading"><span class="step-number" aria-hidden="true">2</span><label for="unit">เลือกวัด / หน่วยงาน <span class="required">*</span></label></div>
             <select id="unit" name="unit" required disabled aria-describedby="unit-hint"><option value="">กรุณาเลือกเขตก่อน</option></select>
             <p class="field-hint" id="unit-hint">รายชื่อจะแสดงตามเขตที่เลือก</p>
           </div>
           <div class="field-section">
             <label class="reporter-label" for="reporter-name">ชื่อผู้กรอก <span class="required">*</span></label>
             <input id="reporter-name" name="reporterName" type="text" maxlength="120" required autocomplete="name" placeholder="ชื่อ–นามสกุลผู้กรอก" aria-describedby="reporter-hint">
-            <p class="field-hint" id="reporter-hint">ชื่อผู้กรอกจะแสดงในประวัติของหน่วยงาน ผู้มีลิงก์สามารถเลือกหน่วยงานเพื่อดูได้</p>
+            <p class="field-hint" id="reporter-hint">ใช้ชื่อเดิมเมื่อต้องการแก้ไขหรือลบกิจกรรม ชื่อนี้ไม่ใช่การยืนยันตัวตนด้วยรหัสผ่าน</p>
           </div>
-          <div class="field-section activity-section">
-            <div class="step-heading"><span class="step-number" aria-hidden="true">3</span><h3>ชื่อโครงการ/กิจกรรมด้านสิ่งแวดล้อม<br class="desktop-break">ที่กำลังดำเนินการอยู่ <span class="required">*</span></h3></div>
+          <button id="enter-system" class="save-button" type="submit">เข้าใช้งาน →</button></fieldset></form>
+<section id="workspace" hidden aria-label="จัดการกิจกรรม">
+<div class="session-card"><div><p class="section-kicker">พื้นที่กิจกรรมของท่าน</p><h3 id="session-unit"></h3><p id="session-reporter"></p></div><button id="leave-system" class="text-button" type="button">เปลี่ยนผู้กรอก / หน่วยงาน</button></div>
+<nav class="workspace-menu" aria-label="เมนูกิจกรรม"><button id="open-add" class="add-button" type="button" aria-pressed="true">＋ เพิ่มกิจกรรม</button><button id="open-history" class="add-button" type="button" aria-pressed="false">ประวัติ / แก้ไข / ลบ</button></nav>
+<form id="survey-form" novalidate><fieldset id="form-fields"><div class="field-section activity-section">
+            <div class="step-heading"><span class="step-number" aria-hidden="true">＋</span><h3>ชื่อโครงการ/กิจกรรมด้านสิ่งแวดล้อม<br class="desktop-break">ที่กำลังดำเนินการอยู่ <span class="required">*</span></h3></div>
             <p class="field-hint activity-hint">หนึ่งชื่อกิจกรรมต่อหนึ่งช่อง เพิ่มได้หลายรายการ</p>
             <div id="activities"></div>
             <button id="add-activity" class="add-button" type="button"><span aria-hidden="true">+</span> เพิ่มกิจกรรมอีก</button>
@@ -68,18 +71,27 @@
           </div>
         </fieldset>
       </form>
-      <div id="notice" class="notice" role="status" aria-live="polite" tabindex="-1" hidden></div>
-      <div class="history-actions"><button id="view-history" class="add-button" type="button">ดูข้อมูลย้อนหลังของหน่วยงานที่เลือก</button><p class="field-hint">เลือกเขตและหน่วยงานด้านบนเพื่อดูรายการที่เคยบันทึกทั้งหมด</p></div>
+      <div class="history-actions" hidden><button id="view-history" class="add-button" type="button">ดูข้อมูลย้อนหลังของหน่วยงานที่เลือก</button><p class="field-hint">เลือกเขตและหน่วยงานด้านบนเพื่อดูรายการที่เคยบันทึกทั้งหมด</p></div>
       <section id="history-panel" class="history-panel" aria-labelledby="history-title" hidden>
         <h3 id="history-title">ข้อมูลย้อนหลัง</h3>
         <p id="history-status" class="field-hint" role="status" aria-live="polite"></p>
         <ol id="history-list" class="history-list"></ol>
         <button id="history-more" class="text-button" type="button" hidden>ดูรายการก่อนหน้านี้เพิ่มเติม</button>
       </section>
+      </section>
+      <div id="notice" class="notice" role="status" aria-live="polite" tabindex="-1" hidden></div>
+      <dialog id="activity-dialog" aria-labelledby="dialog-title">
+        <form id="change-form">
+          <h3 id="dialog-title"></h3><p id="dialog-description"></p>
+          <label for="edit-name">ชื่อกิจกรรม</label><input id="edit-name" maxlength="200">
+          <p id="dialog-error" role="alert"></p>
+          <div class="dialog-actions"><button id="cancel-change" class="text-button" type="button">ยกเลิก</button><button id="confirm-change" class="save-button" type="submit">ยืนยัน</button></div>
+        </form>
+      </dialog>
     </section>
   </main>
   <footer class="site-footer"><span>พระหฤทัยรักษ์โลก</span><p>ทุกกิจกรรมเล็ก ๆ คือส่วนหนึ่งของการดูแลบ้านส่วนรวม</p></footer>
-  <script src="config.js"></script><script src="api.js?v=20261027-github-only"></script><script src="app.js"></script>
+  <script src="config.js"></script><script src="api.js?v=20261212-management"></script><script src="app.js?v=20261212-management"></script>
 </body>
 </html>
 
