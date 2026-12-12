@@ -64,3 +64,5 @@ select,input{background:#fff;color:#193d2d;border:1.5px solid #9ecdb1;box-shadow
 .notice.success{background:#e3f9e9;color:#155832;border-color:#aadcb9}.notice.error{background:#fff0ed;color:#9c2924;border-color:#f0bcb6}.notice.info{background:#e9f5ff;color:#235572;border-color:#c1ddeb}.demo-banner{background:#fff6d8;color:#70530e;border-color:#efd899}.site-footer{color:#56705e;border-color:#c3dfcb}.site-footer>span{color:#08754e}
 #activity-dialog{background:#fbfffc;color:#173c2e;border-color:#a8d9bd}#activity-dialog::backdrop{background:#103b2b80}#dialog-error{color:#9c3826}
 @media(max-width:600px){#entry-form .field-section{padding:14px}.survey-panel{border-radius:18px}}
+
+#project-name{margin-top:8px}#project-hint{margin-bottom:24px}.project-group>h4{margin:0 0 15px;color:#075c40;font-size:18px}.project-activities{padding-left:22px}.project-activities>li{padding:14px 0;border-bottom:1px solid #c5e5d3}#edit-project-field{margin-bottom:16px}

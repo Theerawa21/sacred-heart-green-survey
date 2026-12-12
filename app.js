@@ -3,7 +3,8 @@
   const $ = id => document.getElementById(id);
   const form = $('survey-form'), fields = $('form-fields'), zone = $('zone'), unit = $('unit');
   const activities = $('activities'), notice = $('notice');
-  const reporter = $('reporter-name');
+  const reporter = $('reporter-name'), project = $('project-name');
+  const historyGroups = new Map();
   let entered = false, editing = null;
   const entryFields = $('entry-fields');
   let historyVersion = 0, historyPage = 0;
@@ -56,7 +57,7 @@
   }
   function renumber() {
     Array.from(activities.children).forEach((row, i) => {
-      row.querySelector('label').textContent = 'กิจกรรมที่ ' + (i + 1);
+      row.querySelector('label').textContent = 'กิจกรรมย่อยที่ ' + (i + 1);
       row.querySelector('button').setAttribute('aria-label', 'ลบกิจกรรมที่ ' + (i + 1));
     });
     $('add-activity').disabled = saving || activities.children.length >= maxBatch;
@@ -103,11 +104,13 @@
       names.push(name); seen.add(name);
     }
     if (!names.length) { activities.querySelector('input').focus(); throw new Error('กรุณากรอกกิจกรรมอย่างน้อย 1 รายการ'); }
-    return { unitId: unit.value, reporterName: reporterName, activities: names };
+    const projectName = normalize(project.value);
+    if (!projectName || projectName.length > 200) { project.focus(); throw new Error('กรุณากรอกชื่อโครงการ ไม่เกิน 200 ตัวอักษร'); }
+    return { unitId: unit.value, reporterName: reporterName, projectName, activities: names };
   }
   function resetHistory() {
     historyVersion++; historyPage = 0; $('history-panel').hidden = true;
-    $('history-list').replaceChildren(); $('history-more').hidden = true;
+    $('history-list').replaceChildren(); historyGroups.clear(); $('history-more').hidden = true;
     $('view-history').disabled = false;
   }
   async function loadHistory(page = 0) {
@@ -117,7 +120,7 @@
     $('history-panel').hidden = false; $('history-title').textContent = 'ข้อมูลย้อนหลัง';
     $('history-status').textContent = 'กำลังโหลดข้อมูลย้อนหลัง…';
     $('view-history').disabled = true; $('history-more').disabled = true;
-    if (!page) $('history-list').replaceChildren();
+    if (!page) { $('history-list').replaceChildren(); historyGroups.clear(); }
     try {
       const result = await callServer('getActivityHistory', {unitId:selectedUnit, page:page});
       if (version !== historyVersion || selectedUnit !== unit.value) return;
@@ -140,7 +143,13 @@
           }
           row.append(actions);
         }
-        $('history-list').append(row);
+        const key = item.projectName || '';
+        if (!historyGroups.has(key)) {
+          const group = document.createElement('li'), title = document.createElement('h4'), list = document.createElement('ol');
+          group.className = 'project-group'; title.textContent = key ? 'โครงการ: ' + key : 'กิจกรรมเดิม (ยังไม่ระบุโครงการ)';
+          list.className = 'project-activities'; group.append(title,list); $('history-list').append(group); historyGroups.set(key,list);
+        }
+        historyGroups.get(key).append(row);
       });
       historyPage = result.page; $('history-more').hidden = !result.hasMore;
     } catch(error) {
@@ -195,7 +204,7 @@
   $('open-history').addEventListener('click', () => tab(true));
   function openChange(item, remove) {
     if (saving || !entered) return;
-    editing = {item, remove}; $('dialog-title').textContent = remove ? 'ยืนยันลบกิจกรรม' : 'แก้ไขกิจกรรม';
+    editing = {item, remove}; $('edit-project').value = item.projectName || ''; $('edit-project-field').hidden = remove; $('dialog-title').textContent = remove ? 'ยืนยันลบกิจกรรม' : 'แก้ไขกิจกรรม';
     $('dialog-description').textContent = remove ? 'ต้องการลบ “' + item.name + '” หรือไม่? ระบบจะเก็บสำเนาไว้ให้ผู้ดูแลกู้คืน' : 'แก้ไขชื่อกิจกรรม แล้วกดยืนยัน';
     $('edit-name').value = item.name; $('edit-name').hidden = remove; $('edit-name').previousElementSibling.hidden = remove;
     $('dialog-error').textContent = ''; $('confirm-change').textContent = remove ? 'ยืนยันลบ' : 'บันทึกการแก้ไข'; $('activity-dialog').showModal();
@@ -205,15 +214,16 @@
   $('change-form').addEventListener('submit', async event => {
     event.preventDefault(); if (saving || !editing || !entered) return;
     const name = normalize($('edit-name').value);
+    const projectName = normalize($('edit-project').value);
     if (!editing.remove && (!name || name.length > maxName)) { $('dialog-error').textContent = 'กรุณากรอกชื่อกิจกรรม 1–200 ตัวอักษร'; return; }
-    saving = true; $('confirm-change').disabled = true; $('cancel-change').disabled = true; $('edit-name').disabled = true;
+    saving = true; $('confirm-change').disabled = true; $('cancel-change').disabled = true; $('edit-name').disabled = true; $('edit-project').disabled = true;
     $('dialog-error').textContent = 'กำลังดำเนินการ กรุณารอการยืนยัน…';
     try {
-      const result = await callServer(editing.remove ? 'deleteActivity' : 'updateActivity', {unitId:unit.value, reporterName:reporter.value, activityId:editing.item.id, expectedName:editing.item.name, name});
+      const result = await callServer(editing.remove ? 'deleteActivity' : 'updateActivity', {unitId:unit.value, reporterName:reporter.value, activityId:editing.item.id, expectedName:editing.item.name, expectedProject:editing.item.projectName || '', projectName:projectName || undefined, name});
       if (!result || result.ok !== true) throw new Error('ยังยืนยันผลไม่ได้ กรุณาตรวจประวัติก่อนลองใหม่');
       $('activity-dialog').close(); saving = false; await loadHistory(0); show(result.message, 'success');
     } catch (error) { $('dialog-error').textContent = error.message || 'ดำเนินการไม่สำเร็จ กรุณาตรวจประวัติก่อนลองใหม่'; }
-    finally { saving = false; $('confirm-change').disabled = false; $('cancel-change').disabled = false; $('edit-name').disabled = false; }
+    finally { saving = false; $('confirm-change').disabled = false; $('cancel-change').disabled = false; $('edit-name').disabled = false; $('edit-project').disabled = false; }
   });
   zone.addEventListener('change', () => { clearNotice(); filterUnits(); });
   unit.addEventListener('change', () => {clearNotice(); resetHistory();});

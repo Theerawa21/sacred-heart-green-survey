@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261212-management">
+  <link rel="stylesheet" href="styles.css?v=20261212-projects">
 </head>
 <body>
   <a class="skip-link" href="#survey">ข้ามไปยังแบบสำรวจ</a>
@@ -58,11 +58,11 @@
 <section id="workspace" hidden aria-label="จัดการกิจกรรม">
 <div class="session-card"><div><p class="section-kicker">พื้นที่กิจกรรมของท่าน</p><h3 id="session-unit"></h3><p id="session-reporter"></p></div><button id="leave-system" class="text-button" type="button">เปลี่ยนผู้กรอก / หน่วยงาน</button></div>
 <nav class="workspace-menu" aria-label="เมนูกิจกรรม"><button id="open-add" class="add-button" type="button" aria-pressed="true">＋ เพิ่มกิจกรรม</button><button id="open-history" class="add-button" type="button" aria-pressed="false">ประวัติ / แก้ไข / ลบ</button></nav>
-<form id="survey-form" novalidate><fieldset id="form-fields"><div class="field-section activity-section">
-            <div class="step-heading"><span class="step-number" aria-hidden="true">＋</span><h3>ชื่อโครงการ/กิจกรรมด้านสิ่งแวดล้อม<br class="desktop-break">ที่กำลังดำเนินการอยู่ <span class="required">*</span></h3></div>
-            <p class="field-hint activity-hint">หนึ่งชื่อกิจกรรมต่อหนึ่งช่อง เพิ่มได้หลายรายการ</p>
+<form id="survey-form" novalidate><fieldset id="form-fields"><div class="field-section activity-section"><label class="reporter-label" for="project-name">ชื่อโครงการ <span class="required">*</span></label><input id="project-name" type="text" maxlength="200" required placeholder="เช่น โครงการโรงเรียนสีเขียว" aria-describedby="project-hint"><p id="project-hint" class="field-hint">กรอกชื่อโครงการ แล้วเพิ่มกิจกรรมย่อยด้านล่างได้หลายรายการ หากต้องการเพิ่มในโครงการเดิม ให้ใช้ชื่อโครงการเดิม</p>
+            <div class="step-heading"><span class="step-number" aria-hidden="true">＋</span><h3>กิจกรรมย่อยภายใต้โครงการ <span class="required">*</span></h3></div>
+            <p class="field-hint activity-hint">หนึ่งกิจกรรมย่อยต่อหนึ่งช่อง เพิ่มได้หลายรายการในโครงการเดียว</p>
             <div id="activities"></div>
-            <button id="add-activity" class="add-button" type="button"><span aria-hidden="true">+</span> เพิ่มกิจกรรมอีก</button>
+            <button id="add-activity" class="add-button" type="button"><span aria-hidden="true">+</span> เพิ่มกิจกรรมย่อยอีก</button>
             <p class="field-hint">ไม่เกิน 200 ตัวอักษรต่อกิจกรรม และ 30 กิจกรรมต่อครั้ง</p>
           </div>
           <div class="submit-section">
@@ -83,7 +83,7 @@
       <dialog id="activity-dialog" aria-labelledby="dialog-title">
         <form id="change-form">
           <h3 id="dialog-title"></h3><p id="dialog-description"></p>
-          <label for="edit-name">ชื่อกิจกรรม</label><input id="edit-name" maxlength="200">
+          <div id="edit-project-field"><label for="edit-project">ชื่อโครงการ</label><input id="edit-project" maxlength="200" placeholder="ชื่อโครงการ (ข้อมูลเดิมปล่อยว่างได้)"></div><label for="edit-name">ชื่อกิจกรรมย่อย</label><input id="edit-name" maxlength="200">
           <p id="dialog-error" role="alert"></p>
           <div class="dialog-actions"><button id="cancel-change" class="text-button" type="button">ยกเลิก</button><button id="confirm-change" class="save-button" type="submit">ยืนยัน</button></div>
         </form>
@@ -91,7 +91,7 @@
     </section>
   </main>
   <footer class="site-footer"><span>พระหฤทัยรักษ์โลก</span><p>ทุกกิจกรรมเล็ก ๆ คือส่วนหนึ่งของการดูแลบ้านส่วนรวม</p></footer>
-  <script src="config.js"></script><script src="api.js?v=20261212-management"></script><script src="app.js?v=20261212-management"></script>
+  <script src="config.js"></script><script src="api.js?v=20261212-projects"></script><script src="app.js?v=20261212-projects"></script>
 </body>
 </html>
 
