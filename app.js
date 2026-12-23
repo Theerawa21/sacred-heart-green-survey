@@ -162,7 +162,7 @@
     event.preventDefault(); if (saving || loading || !entered) return; clearNotice();
     let payload;
     try { payload = validate(); } catch (error) { show(error.message, 'error', false); return; }
-    resetHistory(); saving = true; fields.disabled = true; $('view-history').disabled = true; form.setAttribute('aria-busy','true'); $('save-label').textContent = 'กำลังบันทึกข้อมูล…';
+    resetHistory(); saving = true; fields.disabled = true; reporter.disabled = true; $('view-history').disabled = true; form.setAttribute('aria-busy','true'); $('save-label').textContent = 'กำลังบันทึกข้อมูล…';
     show('กำลังส่งข้อมูล กรุณารอการยืนยันจากระบบ', 'info', false);
     // Do not cancel a write on a client timeout: the server may still commit it.
     const slow = setTimeout(() => { if (saving) show('ระบบใช้เวลานานกว่าปกติ กรุณารอการยืนยัน หากปิดหน้านี้ให้ติดต่อผู้ดูแลเพื่อตรวจข้อมูลก่อนส่งใหม่', 'info', false); }, 25000);
@@ -174,7 +174,7 @@
     } catch (error) {
       show(error.message || 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ ข้อมูลที่กรอกยังอยู่ กรุณาลองส่งรายการเดิมอีกครั้ง หากแจ้งว่าซ้ำให้ติดต่อผู้ดูแล');
     } finally {
-      clearTimeout(slow); saving = false; fields.disabled = false; form.removeAttribute('aria-busy');
+      clearTimeout(slow); saving = false; fields.disabled = false; reporter.disabled = false; form.removeAttribute('aria-busy');
       $('save-label').textContent = 'บันทึกข้อมูล'; $('view-history').disabled = false; renumber();
     }
   });
@@ -188,12 +188,10 @@
   $('entry-form').addEventListener('submit', event => {
     event.preventDefault(); if (loading || saving || entryFields.disabled) return;
     if (!zone.value || !registry.some(u => u.id === unit.value && u.zone === zone.value)) { show('กรุณาเลือกเขตและวัด / หน่วยงานให้ครบ'); return; }
-    const name = normalize(reporter.value);
-    if (!name || name.length > 120 || /[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/u.test(name)) { show('กรุณากรอกชื่อผู้กรอก 1–120 ตัวอักษร โดยไม่มีอักขระควบคุม'); reporter.focus(); return; }
-    reporter.value = name; entered = true; $('entry-form').hidden = true; $('workspace').hidden = false;
+    entered = true; $('entry-form').hidden = true; $('workspace').hidden = false;
     $('session-unit').textContent = registry.find(u => u.id === unit.value).name;
-    $('session-reporter').textContent = zone.value + ' · ผู้กรอก: ' + name;
-    $('form-title').textContent = 'จัดการกิจกรรม'; tab(false); activities.querySelector('input').focus();
+    $('session-reporter').textContent = zone.value;
+    $('form-title').textContent = 'จัดการกิจกรรม'; tab(true);
   });
   $('leave-system').addEventListener('click', () => {
     if (saving || (Array.from(activities.querySelectorAll('input')).some(i => i.value.trim()) && !window.confirm('มีกิจกรรมที่ยังไม่บันทึก ต้องการเปลี่ยนผู้กรอกและทิ้งข้อมูลที่ยังไม่บันทึกหรือไม่?'))) return;
@@ -216,18 +214,19 @@
     const name = normalize($('edit-name').value);
     const projectName = normalize($('edit-project').value);
     if (!editing.remove && (!name || name.length > maxName)) { $('dialog-error').textContent = 'กรุณากรอกชื่อกิจกรรม 1–200 ตัวอักษร'; return; }
-    saving = true; $('confirm-change').disabled = true; $('cancel-change').disabled = true; $('edit-name').disabled = true; $('edit-project').disabled = true;
+    saving = true; reporter.disabled = true; $('confirm-change').disabled = true; $('cancel-change').disabled = true; $('edit-name').disabled = true; $('edit-project').disabled = true;
     $('dialog-error').textContent = 'กำลังดำเนินการ กรุณารอการยืนยัน…';
     try {
       const result = await callServer(editing.remove ? 'deleteActivity' : 'updateActivity', {unitId:unit.value, reporterName:reporter.value, activityId:editing.item.id, expectedName:editing.item.name, expectedProject:editing.item.projectName || '', projectName:projectName || undefined, name});
       if (!result || result.ok !== true) throw new Error('ยังยืนยันผลไม่ได้ กรุณาตรวจประวัติก่อนลองใหม่');
       $('activity-dialog').close(); saving = false; await loadHistory(0); show(result.message, 'success');
     } catch (error) { $('dialog-error').textContent = error.message || 'ดำเนินการไม่สำเร็จ กรุณาตรวจประวัติก่อนลองใหม่'; }
-    finally { saving = false; $('confirm-change').disabled = false; $('cancel-change').disabled = false; $('edit-name').disabled = false; $('edit-project').disabled = false; }
+    finally { saving = false; reporter.disabled = false; $('confirm-change').disabled = false; $('cancel-change').disabled = false; $('edit-name').disabled = false; $('edit-project').disabled = false; }
   });
   zone.addEventListener('change', () => { clearNotice(); filterUnits(); });
   unit.addEventListener('change', () => {clearNotice(); resetHistory();});
   reporter.addEventListener('input', () => reporter.removeAttribute('aria-invalid'));
+  reporter.addEventListener('change', () => { if (entered && !saving && form.hidden) loadHistory(0); });
   $('view-history').addEventListener('click', () => loadHistory(0));
   $('history-more').addEventListener('click', () => loadHistory(historyPage + 1));
   $('add-activity').addEventListener('click', () => { if (!saving) addActivity(); });
@@ -235,4 +234,5 @@
   window.addEventListener('beforeunload', event => { if(saving) {event.preventDefault(); event.returnValue = ''; } });
   addActivity(false); loadUnits();
 })();
+
 
