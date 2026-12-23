@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261212-projects">
+  <link rel="stylesheet" href="styles.css?v=reporter-inside-v1">
 </head>
 <body>
   <a class="skip-link" href="#survey">ข้ามไปยังแบบสำรวจ</a>
@@ -27,13 +27,13 @@
       <h2>ระบบสำรวจโครงการและกิจกรรม<br class="desktop-break">ด้านสิ่งแวดล้อม</h2>
       <p class="intro-description">ร่วมรวบรวมโครงการและกิจกรรมด้านสิ่งแวดล้อมที่กำลังดำเนินการอยู่ในปัจจุบัน เพื่อร่วมกันดูแลบ้านส่วนรวมของเรา</p>
       <div class="intro-note"><span aria-hidden="true">01 — 03</span><p>เลือกหน่วยงาน บอกเล่ากิจกรรม<br>แล้วร่วมเป็นส่วนหนึ่งของการดูแลโลก</p></div>
-      <p class="privacy-note">เลือกเขต วัด และชื่อผู้กรอกเพื่อเข้าใช้งาน<br>ไม่ต้องใช้อีเมลหรือรหัสผ่าน</p>
+      <p class="privacy-note">เลือกเขตและวัดเพื่อเข้าใช้งาน<br>ไม่ต้องใช้อีเมลหรือรหัสผ่าน</p>
     </section>
 
     <section class="survey-panel" id="survey" aria-labelledby="form-title">
       <div class="panel-heading"><span class="section-kicker">แบบสำรวจ</span><span class="current-label">กิจกรรมที่ดำเนินการอยู่ในปัจจุบัน</span></div>
       <h2 id="form-title">เข้าใช้งานระบบกิจกรรม</h2>
-      <p class="panel-description">เลือกเขต เลือกวัด / หน่วยงาน และพิมพ์ชื่อผู้กรอก แล้วกดเข้าใช้งาน</p>
+      <p class="panel-description">เลือกเขตและวัด / หน่วยงาน แล้วกดเข้าใช้งานเพื่อดูประวัติได้ทันที</p>
       <div id="demo-banner" class="demo-banner" hidden>โหมดตัวอย่างในเครื่อง — ข้อมูลไม่ถูกส่งไป Google Sheets</div>
       
 <div id="loading" class="loading" role="status">กำลังโหลดรายชื่อหน่วยงาน…</div>
@@ -49,14 +49,15 @@
             <select id="unit" name="unit" required disabled aria-describedby="unit-hint"><option value="">กรุณาเลือกเขตก่อน</option></select>
             <p class="field-hint" id="unit-hint">รายชื่อจะแสดงตามเขตที่เลือก</p>
           </div>
-          <div class="field-section">
-            <label class="reporter-label" for="reporter-name">ชื่อผู้กรอก <span class="required">*</span></label>
-            <input id="reporter-name" name="reporterName" type="text" maxlength="120" required autocomplete="name" placeholder="ชื่อ–นามสกุลผู้กรอก" aria-describedby="reporter-hint">
-            <p class="field-hint" id="reporter-hint">ใช้ชื่อเดิมเมื่อต้องการแก้ไขหรือลบกิจกรรม ชื่อนี้ไม่ใช่การยืนยันตัวตนด้วยรหัสผ่าน</p>
-          </div>
+
           <button id="enter-system" class="save-button" type="submit">เข้าใช้งาน →</button></fieldset></form>
 <section id="workspace" hidden aria-label="จัดการกิจกรรม">
 <div class="session-card"><div><p class="section-kicker">พื้นที่กิจกรรมของท่าน</p><h3 id="session-unit"></h3><p id="session-reporter"></p></div><button id="leave-system" class="text-button" type="button">เปลี่ยนผู้กรอก / หน่วยงาน</button></div>
+          <div class="field-section">
+            <label class="reporter-label" for="reporter-name">ชื่อผู้กรอก (กรอกเมื่อต้องการบันทึกหรือจัดการกิจกรรม)</label>
+            <input id="reporter-name" name="reporterName" type="text" maxlength="120" autocomplete="name" placeholder="ชื่อ–นามสกุลผู้กรอก" aria-describedby="reporter-hint">
+            <p class="field-hint" id="reporter-hint">ดูประวัติได้โดยไม่ต้องกรอกชื่อ · หากจะบันทึกให้ระบุชื่อ และใช้ชื่อผู้กรอกเดิมเพื่อแก้ไข/ลบรายการ ชื่อนี้ไม่ใช่รหัสผ่าน</p>
+          </div>
 <nav class="workspace-menu" aria-label="เมนูกิจกรรม"><button id="open-add" class="add-button" type="button" aria-pressed="true">＋ เพิ่มกิจกรรม</button><button id="open-history" class="add-button" type="button" aria-pressed="false">ประวัติ / แก้ไข / ลบ</button></nav>
 <form id="survey-form" novalidate><fieldset id="form-fields"><div class="field-section activity-section"><label class="reporter-label" for="project-name">ชื่อโครงการ <span class="required">*</span></label><input id="project-name" type="text" maxlength="200" required placeholder="เช่น โครงการโรงเรียนสีเขียว" aria-describedby="project-hint"><p id="project-hint" class="field-hint">กรอกชื่อโครงการ แล้วเพิ่มกิจกรรมย่อยด้านล่างได้หลายรายการ หากต้องการเพิ่มในโครงการเดิม ให้ใช้ชื่อโครงการเดิม</p>
             <div class="step-heading"><span class="step-number" aria-hidden="true">＋</span><h3>กิจกรรมย่อยภายใต้โครงการ <span class="required">*</span></h3></div>
@@ -91,9 +92,10 @@
     </section>
   </main>
   <footer class="site-footer"><span>พระหฤทัยรักษ์โลก</span><p>ทุกกิจกรรมเล็ก ๆ คือส่วนหนึ่งของการดูแลบ้านส่วนรวม</p></footer>
-  <script src="config.js"></script><script src="api.js?v=20261212-projects"></script><script src="app.js?v=20261212-projects"></script>
+  <script src="config.js"></script><script src="api.js?v=reporter-inside-v1"></script><script src="app.js?v=reporter-inside-v1"></script>
 </body>
 </html>
+
 
 
 
